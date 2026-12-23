@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ChatScope — WhatsApp .txt söhbət fayllarını brauzerdə lokal və təhlükəsiz analiz edən, yalnız təqvim günlərinə görə dəqiq statistika və qrafiklər yaradan veb tətbiq." />
+  <title>ChatScope — WhatsApp Chat Analyzer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23081226'/%3E%3Cpath d='M7 24V15M13 24V9M19 24V16M25 24V11' stroke='%237dd3fc' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='9' r='2.5' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       ChatScope Design System — Midnight Navy, Ice Blue & Emerald Green
+       ===================================================================== */
+    :root {
+      --bg-base: #050c1a;
+      --bg-deep: #030812;
+      --bg-card: rgba(13, 25, 48, 0.88);
+      --bg-card-solid: #0d1930;
+      --bg-card-hover: rgba(20, 36, 66, 0.94);
+      --bg-recessed: rgba(7, 15, 31, 0.86);
+
+      --border-subtle: rgba(148, 197, 255, 0.11);
+      --border-medium: rgba(148, 197, 255, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.42);
+
+      --text-primary: #f0f6ff;
+      --text-secondary: #a1b6d6;
+      --text-muted: #6c83a6;
+
+      --accent-blue: #38bdf8;
+      --accent-blue-bright: #7dd3fc;
+      --accent-blue-soft: rgba(56, 189, 248, 0.13);
+
+      --accent-green: #34d399;
+      --accent-green-bright: #6ee7b7;
+      --accent-green-soft: rgba(52, 211, 153, 0.13);
+
+      --accent-amber: #fbbf24;
+      --accent-amber-soft: rgba(251, 191, 36, 0.11);
+
+      --accent-rose: #fb7185;
+      --accent-rose-soft: rgba(251, 113, 133, 0.12);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 18px 42px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --shadow-hover: 0 22px 48px -20px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 68% 48% at 14% -4%, rgba(56, 189, 248, 0.12), transparent 62%),
+        radial-gradient(ellipse 62% 45% at 88% 2%, rgba(52, 211, 153, 0.09), transparent 60%),
+        linear-gradient(180deg, #060e20 0%, #050c1a 52%, #040a16 100%);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Container */
+    .app-shell {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    /* =====================================================================
+       Top Navigation / Header
+       ===================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      border-radius: var(--radius-lg);
+      background: rgba(9, 19, 38, 0.78);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(52, 211, 153, 0.2));
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px -10px rgba(56, 189, 248, 0.45);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-green-soft);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      color: var(--accent-green-bright);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background: rgba(17, 31, 58, 0.9);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(25, 45, 82, 0.96);
+      border-color: rgba(125, 211, 252, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border-color: transparent;
+      color: #03111d;
+      font-weight: 700;
+      box-shadow: 0 10px 24px -10px rgba(14, 165, 233, 0.55);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      border-color: transparent;
+      box-shadow: 0 14px 28px -10px rgba(52, 211, 153, 0.48);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(148, 197, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       Upload / Welcome Screen
+       ===================================================================== */
+    .welcome-view {
+      max-width: 820px;
+      margin: 40px auto 24px;
+      animation: fadeUp 460ms var(--transition) both;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4.4vw, 3.05rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      color: var(--text-primary);
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 600px;
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    .dropzone {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 48px 28px;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1.5px dashed rgba(125, 211, 252, 0.34);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    .dropzone:hover,
+    .dropzone:focus-visible,
+    .dropzone.is-dragover {
+      border-color: var(--accent-blue);
+      background: rgba(16, 33, 64, 0.94);
+      transform: translateY(-2px);
+      box-shadow: 0 24px 56px -22px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .dropzone.is-dragover {
+      border-style: solid;
+      border-color: var(--accent-green);
+    }
+
+    .drop-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(52, 211, 153, 0.14));
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      display: grid;
+      place-items: center;
+      color: var(--accent-blue-bright);
+      transition: transform var(--transition);
+    }
+
+    .dropzone:hover .drop-icon {
+      transform: scale(1.06) translateY(-2px);
+    }
+
+    .drop-title {
+      margin: 0 0 8px;
+      font-size: 1.24rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .drop-desc {
+      margin: 0 0 24px;
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+    }
+
+    .drop-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .drop-meta {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .drop-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .format-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .format-item {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 22, 43, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .format-item strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .format-item span {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: block;
+    }
+
+    /* =====================================================================
+       Alerts / Status Banners
+       ===================================================================== */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      font-size: 0.89rem;
+      line-height: 1.5;
+      animation: fadeUp 300ms var(--transition) both;
+    }
+
+    .alert-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .alert-error {
+      background: var(--accent-rose-soft);
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      color: #fecdd3;
+    }
+
+    .alert-warning {
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: #fde68a;
+    }
+
+    .alert-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* =====================================================================
+       Loading State
+       ===================================================================== */
+    .loading-panel {
+      margin: 48px auto;
+      max-width: 420px;
+      text-align: center;
+      padding: 36px 28px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 3px solid rgba(148, 197, 255, 0.16);
+      border-top-color: var(--accent-blue);
+      border-right-color: var(--accent-green);
+      animation: spin 850ms linear infinite;
+    }
+
+    /* =====================================================================
+       Dashboard View
+       ===================================================================== */
+    .dashboard-view {
+      animation: fadeUp 420ms var(--transition) both;
+    }
+
+    /* File Info Strip */
+    .file-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .file-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--accent-blue-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: grid;
+      place-items: center;
+      color: var(--accent-blue-bright);
+    }
+
+    .file-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .file-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .file-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .file-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* Multi-participant Selector Card */
+    .participant-selector-card {
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-md);
+      background: rgba(251, 191, 36, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: var(--shadow-card);
+    }
+
+    .selector-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .selector-header h3 {
+      margin: 0 0 3px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .selector-header p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: #e7d49c;
+      line-height: 1.48;
+    }
+
+    .selector-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .swatch-blue { background: var(--accent-blue); }
+    .swatch-green { background: var(--accent-green); }
+
+    .select-input, .text-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background: var(--bg-recessed);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .select-input:focus, .text-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    .all-participants-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 0.76rem;
+    }
+
+    .p-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(7, 15, 31, 0.72);
+      border: 1px solid rgba(148, 197, 255, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .p-pill strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .p-pill.is-selected-p1 {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.13);
+      color: var(--accent-blue-bright);
+    }
+
+    .p-pill.is-selected-p2 {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.13);
+      color: var(--accent-green-bright);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-grid-secondary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      position: relative;
+      padding: 20px 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-medium);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .stat-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .stat-label-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stat-value {
+      font-size: clamp(1.55rem, 2.5vw, 2.08rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .stat-value.blue { color: var(--accent-blue-bright); }
+    .stat-value.green { color: var(--accent-green-bright); }
+
+    .stat-foot {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pct-chip {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .pct-blue {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue-bright);
+    }
+
+    .pct-green {
+      background: var(--accent-green-soft);
+      color: var(--accent-green-bright);
+    }
+
+    /* Progress bar inside participant KPI */
+    .mini-track {
+      margin-top: 12px;
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 197, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mini-fill.blue { background: linear-gradient(90deg, #0ea5e9, #7dd3fc); }
+    .mini-fill.green { background: linear-gradient(90deg, #10b981, #6ee7b7); }
+
+    /* =====================================================================
+       Charts Grid
+       ===================================================================== */
+    .chart-card {
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--transition);
+    }
+
+    .chart-card:hover {
+      border-color: var(--border-medium);
+    }
+
+    .chart-card-full {
+      margin-bottom: 18px;
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: 0.99rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .chart-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .segmented button.is-active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-blue-bright);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+
+    .chart-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Interactive Tooltip */
+    .chart-tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: rgba(6, 13, 27, 0.96);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.85);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      min-width: 158px;
+      backdrop-filter: blur(8px);
+      transition: opacity 100ms ease;
+    }
+
+    .tt-date {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+    }
+
+    .tt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 3px 0;
+      color: var(--text-secondary);
+    }
+
+    .tt-row-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tt-row strong {
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-total {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 197, 255, 0.12);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    /* Comparison Bars */
+    .compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 4px;
+    }
+
+    .compare-metric-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .compare-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .compare-bar-row {
+      display: grid;
+      grid-template-columns: minmax(76px, 128px) 1fr 56px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compare-name {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .compare-track {
+      height: 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 197, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .compare-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .compare-fill.blue {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .compare-fill.green {
+      background: linear-gradient(90deg, #059669, #34d399);
+    }
+
+    .compare-val {
+      text-align: right;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Donut Chart */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      height: 100%;
+      padding: 6px 0;
+    }
+
+    .donut-svg-box {
+      position: relative;
+      width: 196px;
+      height: 196px;
+    }
+
+    .donut-svg-box svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-center strong {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .donut-center span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .donut-legend {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .donut-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+    }
+
+    .donut-legend-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .donut-legend-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* =====================================================================
+       Daily Breakdown Table
+       ===================================================================== */
+    .table-card {
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .table-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 190px;
+      max-width: 240px;
+      flex: 1;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      padding-left: 34px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      text-align: left;
+      padding: 13px 18px;
+      background: #081226;
+      border-bottom: 1px solid var(--border-medium);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    thead th.num,
+    tbody td.num,
+    tfoot td.num {
+      text-align: right;
+    }
+
+    thead th .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(148, 197, 255, 0.06);
+      transition: background 140ms ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.055);
+    }
+
+    tbody td {
+      padding: 12px 18px;
+      font-size: 0.87rem;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .cell-date {
+      font-weight: 600;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .peak-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue-bright);
+    }
+
+    .low-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 197, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .cell-zero {
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    .cell-blue {
+      color: var(--accent-blue-bright);
+      font-weight: 600;
+    }
+
+    .cell-green {
+      color: var(--accent-green-bright);
+      font-weight: 600;
+    }
+
+    .total-cell-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .ratio-bar {
+      width: 64px;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 197, 255, 0.09);
+      overflow: hidden;
+      display: flex;
+      flex-shrink: 0;
+    }
+
+    .ratio-seg-blue {
+      background: var(--accent-blue);
+      height: 100%;
+    }
+
+    .ratio-seg-green {
+      background: var(--accent-green);
+      height: 100%;
+    }
+
+    tfoot td {
+      padding: 13px 18px;
+      background: #081226;
+      border-top: 1px solid var(--border-medium);
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .table-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 22px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(7, 15, 31, 0.55);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 21, 41, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--accent-green-bright);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.8);
+      animation: fadeUp 240ms var(--transition) both;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Scrollbar Styling */
+    .table-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: rgba(7, 15, 31, 0.5);
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 197, 255, 0.2);
+      border-radius: 99px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 197, 255, 0.34);
+    }
+
+    /* =====================================================================
+       Responsive Breakpoints
+       ===================================================================== */
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        padding: 14px 14px 48px;
+      }
+      .topbar {
+        padding: 12px 14px;
+      }
+      .privacy-badge {
+        display: none;
+      }
+      .format-grid,
+      .kpi-grid-secondary,
+      .selector-controls {
+        grid-template-columns: 1fr;
+      }
+      .dropzone {
+        padding: 36px 20px;
+      }
+      .table-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .table-controls {
+        justify-content: flex-start;
+      }
+      .search-box {
+        max-width: none;
+      }
+      .ratio-bar {
+        display: none;
+      }
+      .compare-bar-row {
+        grid-template-columns: minmax(68px, 100px) 1fr 48px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-actions {
+        width: 100%;
+      }
+      .topbar-actions .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 18V10M10 18V6M16 18V12M20 18V8" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="10" cy="6" r="2" fill="#34d399"/>
+            <circle cx="20" cy="8" r="2" fill="#38bdf8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ChatScope</span>
+          <span class="brand-sub">WhatsApp Günlük Söhbət Analizatoru</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="privacy-badge" title="Bütün analiz yalnız brauzerinizdə lokal icra olunur">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          100% Lokal Analiz
+        </span>
+        <button type="button" class="btn hidden" id="btnExportCsv">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          CSV İxrac Et
+        </button>
+        <button type="button" class="btn btn-primary hidden" id="btnUploadNew">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Yeni TXT Yüklə
+        </button>
+      </div>
+    </header>
+
+    <!-- Hidden shared file input -->
+    <input type="file" id="fileInput" accept=".txt,text/plain" class="hidden" />
+
+    <!-- Error banner -->
+    <div id="errorAlert" class="alert alert-error hidden" role="alert">
+      <svg class="alert-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <div class="alert-body">
+        <span class="alert-title" id="errorTitle">Xəta baş verdi</span>
+        <span id="errorMessage"></span>
+      </div>
+    </div>
+
+    <!-- Welcome / Upload View -->
+    <main id="welcomeView" class="welcome-view">
+      <section class="hero">
+        <h1>Söhbətinizi günlər üzrə dəqiq analiz edin</h1>
+        <p>
+          WhatsApp-dan ixrac etdiyiniz <strong>.txt</strong> faylını yükləyin. Saatlıq bölgü olmadan, yalnız təqvim günlərinə görə birləşdirilmiş mesaj sayı, iştirakçı payları və qrafiklər anında hazırlansın.
+        </p>
+      </section>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="WhatsApp TXT söhbət faylını yüklə">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="12" y1="18" x2="12" y2="12"/>
+            <polyline points="9 15 12 12 15 15"/>
+          </svg>
+        </div>
+        <h2 class="drop-title">WhatsApp .txt faylını bura sürükləyin</h2>
+        <p class="drop-desc">və ya kompüterinizdən / telefonunuzdan fayl seçin</p>
+        <div class="drop-actions">
+          <button type="button" class="btn btn-primary" id="btnChooseFile">
+            Fayl Seç (.txt)
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnLoadDemo">
+            Nümunə Söhbətlə Yoxla
+          </button>
+        </div>
+        <div class="drop-meta">
+          <span>✓ Serverə heç nə göndərilmir</span>
+          <span>✓ Yalnız günlük təqvim analizi</span>
+          <span>✓ Azərbaycan hərfləri və emoji dəstəyi</span>
+        </div>
+      </div>
+
+      <section class="format-grid" aria-label="Dəstəklənən formatlar">
+        <div class="format-item">
+          <strong>Bütün WhatsApp formatları</strong>
+          <span>Android (<code>21/12/2026, 10:30 -</code>), iOS (<code>[21.12.2026, 10:30:00]</code>), ABŞ tarix və 12/24 saat ixracları.</span>
+        </div>
+        <div class="format-item">
+          <strong>Yalnız təqvim günləri</strong>
+          <span>Eyni gündəki bütün mesajlar bir sətirdə birləşdirilir. Saatlıq bölgü yoxdur; boş günlər cədvələ əlavə edilmir.</span>
+        </div>
+        <div class="format-item">
+          <strong>Dəqiq mesaj hesablaması</strong>
+          <span>Çoxsətirli mesajlar bir dəfə sayılır. Sistem bildirişləri ayrıca ayrılır, media mesajları qeydə alınır.</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Loading View -->
+    <section id="loadingView" class="loading-panel hidden" aria-live="polite">
+      <div class="spinner"></div>
+      <h2 style="margin:0 0 6px;font-size:1.05rem;">Söhbət analiz edilir...</h2>
+      <p id="loadingMeta" style="margin:0;color:var(--text-muted);font-size:0.84rem;">Fayl oxunur və təqvim günləri üzrə qruplaşdırılır.</p>
+    </section>
+
+    <!-- Dashboard View -->
+    <main id="dashboardView" class="dashboard-view hidden">
+      <!-- File Summary Banner -->
+      <section class="file-banner" aria-label="Yüklənmiş fayl məlumatı">
+        <div class="file-info">
+          <div class="file-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div>
+            <div class="file-name" id="fileNameDisplay">—</div>
+            <div class="file-meta">
+              <span id="fileSizeDisplay">—</span>
+              <span class="file-dot"></span>
+              <span id="dateRangeDisplay">—</span>
+              <span class="file-dot"></span>
+              <span id="formatDetectedDisplay">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="file-tags" id="fileMetaTags"></div>
+      </section>
+
+      <!-- Multi-Participant Warning & Selector (shown only when >= 3 participants) -->
+      <section id="multiParticipantCard" class="participant-selector-card hidden" aria-live="polite">
+        <div class="selector-header">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <div>
+            <h3 id="multiTitle">Bu söhbətdə 3 və ya daha çox iştirakçı aşkarlandı</h3>
+            <p id="multiDesc">Heç bir iştirakçı gizlicə kənarlaşdırılmayıb. Dəqiq ikili müqayisə üçün aşağıdan istədiyiniz iki iştirakçını seçin — bütün statistika, qrafiklər və CSV faylı avtomatik yenilənəcək.</p>
+          </div>
+        </div>
+        <div class="selector-controls">
+          <div class="field-group">
+            <label for="selectParticipant1"><span class="swatch swatch-blue"></span> İştirakçı 1 (Buz mavisi)</label>
+            <select id="selectParticipant1" class="select-input"></select>
+          </div>
+          <div class="field-group">
+            <label for="selectParticipant2"><span class="swatch swatch-green"></span> İştirakçı 2 (Yaşıl)</label>
+            <select id="selectParticipant2" class="select-input"></select>
+          </div>
+        </div>
+        <div class="all-participants-pills" id="allParticipantsPills"></div>
+      </section>
+
+      <!-- Core Statistics -->
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Əsas statistikalar</h2>
+          <p class="section-sub">Yalnız təqvim günlərinə əsaslanan dəqiq göstəricilər (saatlıq bölgü olmadan)</p>
+        </div>
+      </div>
+
+      <section class="kpi-grid" aria-label="Əsas rəqəmlər">
+        <article class="stat-card">
+          <div class="stat-label">
+            <span>Ümumi mesaj sayı</span>
+          </div>
+          <div class="stat-value tabular" id="kpiTotalMessages">0</div>
+          <div class="stat-foot" id="kpiTotalFoot">—</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            <span class="stat-label-name"><span class="swatch swatch-blue"></span><span id="kpiP1Name">İştirakçı 1</span></span>
+          </div>
+          <div class="stat-value blue tabular" id="kpiP1Count">0</div>
+          <div class="stat-foot">
+            <span class="pct-chip pct-blue tabular" id="kpiP1Pct">0%</span>
+            <span id="kpiP1Days">0 aktiv gün</span>
+          </div>
+          <div class="mini-track"><div class="mini-fill blue" id="kpiP1Bar" style="width:0%"></div></div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            <span class="stat-label-name"><span class="swatch swatch-green"></span><span id="kpiP2Name">İştirakçı 2</span></span>
+          </div>
+          <div class="stat-value green tabular" id="kpiP2Count">0</div>
+          <div class="stat-foot">
+            <span class="pct-chip pct-green tabular" id="kpiP2Pct">0%</span>
+            <span id="kpiP2Days">0 aktiv gün</span>
+          </div>
+          <div class="mini-track"><div class="mini-fill green" id="kpiP2Bar" style="width:0%"></div></div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            <span>Aktiv günlərin sayı</span>
+          </div>
+          <div class="stat-value tabular" id="kpiActiveDays">0</div>
+          <div class="stat-foot" id="kpiAvgPerDay">Orta: 0 mesaj / gün</div>
+        </article>
+      </section>
+
+      <section class="kpi-grid-secondary" aria-label="Günlük ekstremumlar">
+        <article class="stat-card">
+          <div class="stat-label">
+            <span>Ən çox mesaj göndərilən gün</span>
+          </div>
+          <div class="stat-value tabular" style="font-size:1.45rem;" id="kpiMaxDayDate">—</div>
+          <div class="stat-foot" id="kpiMaxDayDetail">—</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            <span>Ən az mesaj göndərilən gün</span>
+          </div>
+          <div class="stat-value tabular" style="font-size:1.45rem;" id="kpiMinDayDate">—</div>
+          <div class="stat-foot" id="kpiMinDayDetail">—</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">
+            <span>Gündəlik fəaliyyət balansı</span>
+          </div>
+          <div class="stat-value tabular" style="font-size:1.45rem;" id="kpiBothDays">—</div>
+          <div class="stat-foot" id="kpiBothDaysDetail">—</div>
+        </article>
+      </section>
+
+      <!-- Charts -->
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Vizual qrafiklər</h2>
+          <p class="section-sub">Real analiz nəticələrindən yaradılan gündəlik və müqayisəli qrafiklər</p>
+        </div>
+      </div>
+
+      <!-- Daily Volume Chart -->
+      <section class="chart-card chart-card-full">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">Günlər üzrə mesaj sayı</h3>
+            <p class="chart-subtitle">Yalnız mesaj olan təqvim günləri xronoloji ardıcıllıqla göstərilir</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div class="chart-legend" id="dailyChartLegend"></div>
+            <div class="segmented" role="tablist" aria-label="Qrafik rejimi">
+              <button type="button" class="is-active" data-chart-mode="stacked">Birgə sütun</button>
+              <button type="button" data-chart-mode="total">Cəmi xətt</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="dailyChartCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Comparison & Share Row -->
+      <section class="charts-row">
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">İştirakçıların müqayisəli statistikası</h3>
+              <p class="chart-subtitle">Ümumi mesaj, aktiv gün, maksimal gün və gündəlik orta</p>
+            </div>
+          </div>
+          <div class="compare-list" id="comparisonBars"></div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">İki iştirakçının mesaj payı</h3>
+              <p class="chart-subtitle">Ümumi mesajlardakı faiz bölgüsü</p>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut-svg-box">
+              <svg viewBox="0 0 120 120" aria-label="Mesaj payı dairəvi qrafiki">
+                <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148,197,255,0.1)" stroke-width="15"></circle>
+                <circle id="donutArcP1" cx="60" cy="60" r="46" fill="none" stroke="#38bdf8" stroke-width="15" stroke-linecap="butt" stroke-dasharray="0 300"></circle>
+                <circle id="donutArcP2" cx="60" cy="60" r="46" fill="none" stroke="#34d399" stroke-width="15" stroke-linecap="butt" stroke-dasharray="0 300"></circle>
+              </svg>
+              <div class="donut-center">
+                <strong class="tabular" id="donutTotal">0</strong>
+                <span>ÜMUMİ MESAJ</span>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Daily Analysis Table -->
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Günlük mesaj statistikası</h2>
+          <p class="section-sub">Hər sətir bir təqvim gününə uyğundur. Yalnız ən azı 1 mesaj olan günlər daxil edilib.</p>
+        </div>
+      </div>
+
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div class="segmented" role="tablist" aria-label="Gün filtri">
+            <button type="button" class="is-active" data-row-filter="all">Hamısı</button>
+            <button type="button" data-row-filter="both">Hər ikisi</button>
+            <button type="button" data-row-filter="p1" id="filterBtnP1">İştirakçı 1</button>
+            <button type="button" data-row-filter="p2" id="filterBtnP2">İştirakçı 2</button>
+          </div>
+          <div class="table-controls">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="tableSearch" class="text-input" placeholder="Tarix axtar (məs. 12.2026)" aria-label="Tarix üzrə axtar" />
+            </div>
+            <select id="tableSort" class="select-input" style="width:auto;min-width:178px;" aria-label="Sıralama">
+              <option value="date-asc">Tarix: köhnədən yeniyə</option>
+              <option value="date-desc">Tarix: yenidən köhnəyə</option>
+              <option value="total-desc">Cəmi: çoxdan aza</option>
+              <option value="total-asc">Cəmi: azdan çoxa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarix</th>
+                <th class="num"><span class="th-inner"><span class="swatch swatch-blue"></span><span id="thP1Name">İştirakçı 1</span></span></th>
+                <th class="num"><span class="th-inner"><span class="swatch swatch-green"></span><span id="thP2Name">İştirakçı 2</span></span></th>
+                <th class="num">Cəmi</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTableBody"></tbody>
+            <tfoot id="dailyTableFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="table-footer-bar">
+          <span id="tableSummaryText">—</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-ghost hidden" id="btnShowAllRows" style="padding:5px 12px;font-size:0.77rem;">
+              Hamısını göstər
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      ChatScope — Bütün WhatsApp faylları yalnız sizin brauzerinizdə lokal emal olunur. Heç bir məlumat saxlanılmır və ötürülmür.
+    </footer>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. FormatUtils — Safe escaping, formatting & CSV helpers
+         ===================================================================== */
+      const FormatUtils = {
+        nf: new Intl.NumberFormat('az-AZ'),
+
+        formatNumber(val) {
+          return Number.isFinite(val) ? this.nf.format(val) : '0';
+        },
+
+        formatPercent(part, total) {
+          if (!total) return '0%';
+          const pct = (part / total) * 100;
+          if (pct > 0 && pct < 0.1) return '<0.1%';
+          return `${pct.toFixed(1).replace(/\.0$/, '')}%`;
+        },
+
+        formatBytes(bytes) {
+          if (bytes < 1024) return `${bytes} B`;
+          if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+          return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        },
+
+        escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        },
+
+        escapeCsv(val) {
+          const s = String(val ?? '');
+          if (/[",\n\r;]/.test(s)) {
+            return `"${s.replace(/"/g, '""')}"`;
+          }
+          return s;
+        },
+
+        // Internal ISO key YYYY-MM-DD -> DD.MM.YYYY (display format required by prompt)
+        isoToDisplay(iso) {
+          const [y, m, d] = iso.split('-');
+          return `${d}.${m}.${y}`;
+        },
+
+        shortDate(iso) {
+          const [y, m, d] = iso.split('-');
+          return `${d}.${m}`;
+        },
+
+        toIsoDate(year, month, day) {
+          return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        },
+
+        isValidDate(year, month, day) {
+          if (year < 2000 || year > 2100) return false;
+          if (month < 1 || month > 12) return false;
+          if (day < 1 || day > 31) return false;
+          const dt = new Date(Date.UTC(year, month - 1, day));
+          return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
+        },
+
+        normalizeYear(raw) {
+          const n = Number(raw);
+          if (raw.length === 2) {
+            return n >= 70 ? 1900 + n : 2000 + n;
+          }
+          return n;
+        },
+
+        stripBidi(str) {
+          return str
+            .replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+            .replace(/[\u202F\u00A0]/g, ' ');
+        },
+
+        truncate(str, max) {
+          const s = String(str);
+          return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+        }
+      };
+
+      /* =====================================================================
+         2. ChatParser — Multi-format WhatsApp .txt parser
+            Handles Android, iOS, US, DMY, MDY, YMD, 12h/24h, multiline,
+            emojis, Azerbaijani letters, media placeholders, system notices.
+         ===================================================================== */
+      const ChatParser = {
+        // Bracketed iOS format: [21.12.2026, 10:30:00] Name: Msg
+        RE_BRACKET: /^\[(\d{1,4})([./-])(\d{1,2})\2(\d{1,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([ap]\.?m\.?))?\]\s*(.*)$/i,
+        // Dash Android/Desktop format: 21/12/2026, 10:30 - Name: Msg
+        RE_DASH: /^(\d{1,4})([./-])(\d{1,2})\2(\d{1,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*([ap]\.?m\.?))?\s*[-–—]\s*(.*)$/i,
+
+        // Media placeholder patterns (AZ, EN, TR, RU)
+        RE_MEDIA: /(?:<media omitted>|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|contact card omitted|\(file attached\)|media daxil edilməyib|şəkil daxil edilməyib|video daxil edilməyib|səs daxil edilməyib|stiker daxil edilməyib|sənəd daxil edilməyib|medya dahil edilmedi|медиафайлы отсутствуют|bu mesaj gözlənilir)/i,
+
+        // Known system message prefixes that sometimes contain ": "
+        RE_SYSTEM_TEXT: /^(?:messages and calls are end-to-end encrypted|mesajlar və zənglər uçdan-uca şifrələnib|mesajlar ve aramalar uçtan uca şifrelenmiştir|security code changed|təhlükəsizlik kodu dəyişdirildi|you created group|siz qrup yaratdınız|created group|added |removed |left$|changed the subject|changed this group|changed their phone number)/i,
+
+        matchHeader(cleanLine) {
+          const m = this.RE_BRACKET.exec(cleanLine) || this.RE_DASH.exec(cleanLine);
+          if (!m) return null;
+          const hour = Number(m[5]);
+          const minute = Number(m[6]);
+          const ampm = m[8] ? m[8].toLowerCase().replace(/\./g, '') : '';
+          if (minute > 59) return null;
+          if (ampm) {
+            if (hour < 1 || hour > 12) return null;
+          } else {
+            if (hour > 23) return null;
+          }
+          return {
+            p1: m[1],
+            sep: m[2],
+            p2: m[3],
+            p3: m[4],
+            hasAmPm: Boolean(ampm),
+            isBracket: cleanLine.charCodeAt(0) === 91,
+            rest: m[9] || ''
+          };
+        },
+
+        detectDateOrder(headers) {
+          let ymdVotes = 0;
+          let dmyEvidence = 0;
+          let mdyEvidence = 0;
+          let dotCount = 0;
+          let amPmCount = 0;
+
+          for (let i = 0; i < headers.length; i++) {
+            const h = headers[i];
+            if (h.p1.length === 4) {
+              ymdVotes++;
+              continue;
+            }
+            const a = Number(h.p1);
+            const b = Number(h.p2);
+            if (a > 12 && b <= 12) dmyEvidence++;
+            else if (b > 12 && a <= 12) mdyEvidence++;
+            if (h.sep === '.') dotCount++;
+            if (h.hasAmPm) amPmCount++;
+          }
+
+          if (ymdVotes > headers.length * 0.5) return 'YMD';
+          if (dmyEvidence > 0 && mdyEvidence === 0) return 'DMY';
+          if (mdyEvidence > 0 && dmyEvidence === 0) return 'MDY';
+          if (dmyEvidence !== mdyEvidence) return dmyEvidence > mdyEvidence ? 'DMY' : 'MDY';
+          if (dotCount > headers.length * 0.5) return 'DMY';
+          if (amPmCount > headers.length * 0.5) return 'MDY';
+          return 'DMY';
+        },
+
+        resolveDate(h, order) {
+          let year, month, day;
+          if (order === 'YMD' || h.p1.length === 4) {
+            year = FormatUtils.normalizeYear(h.p1);
+            month = Number(h.p2);
+            day = Number(h.p3);
+          } else if (order === 'MDY') {
+            month = Number(h.p1);
+            day = Number(h.p2);
+            year = FormatUtils.normalizeYear(h.p3);
+          } else {
+            day = Number(h.p1);
+            month = Number(h.p2);
+            year = FormatUtils.normalizeYear(h.p3);
+          }
+
+          // Safe fallback if a single entry contradicts inferred order
+          if (!FormatUtils.isValidDate(year, month, day)) {
+            if (order === 'MDY' && FormatUtils.isValidDate(year, day, month)) {
+              return FormatUtils.toIsoDate(year, day, month);
+            }
+            if (order === 'DMY' && FormatUtils.isValidDate(year, day, month)) {
+              return FormatUtils.toIsoDate(year, day, month);
+            }
+            return null;
+          }
+          return FormatUtils.toIsoDate(year, month, day);
+        },
+
+        splitSenderAndBody(rest) {
+          const cleanRest = FormatUtils.stripBidi(rest);
+          if (this.RE_SYSTEM_TEXT.test(cleanRest.trim())) {
+            return { isSystem: true, sender: null, body: cleanRest };
+          }
+          const sepIdx = cleanRest.indexOf(': ');
+          if (sepIdx <= 0) {
+            // Also check trailing ":" with empty message body (rare WhatsApp attachment line)
+            if (cleanRest.endsWith(':') && cleanRest.length > 1 && cleanRest.length < 80) {
+              const maybeSender = cleanRest.slice(0, -1).trim();
+              if (maybeSender && !this.RE_SYSTEM_TEXT.test(maybeSender)) {
+                return { isSystem: false, sender: maybeSender, body: '' };
+              }
+            }
+            return { isSystem: true, sender: null, body: cleanRest };
+          }
+          const sender = cleanRest.slice(0, sepIdx).trim();
+          const body = cleanRest.slice(sepIdx + 2);
+          if (!sender || sender.length > 80 || this.RE_SYSTEM_TEXT.test(sender)) {
+            return { isSystem: true, sender: null, body: cleanRest };
+          }
+          return { isSystem: false, sender, body };
+        },
+
+        parse(rawText) {
+          const text = rawText.replace(/^\uFEFF/, '');
+          const lines = text.split(/\r\n|\n|\r/);
+
+          // Pass 1: locate all valid message header lines for reliable date-order detection
+          const candidateHeaders = [];
+          const lineHeaderMap = new Array(lines.length);
+          let hasBracket = false;
+          let hasDash = false;
+          let hasAmPm = false;
+
+          for (let i = 0; i < lines.length; i++) {
+            const rawLine = lines[i];
+            if (!rawLine) continue;
+            const cleanLine = FormatUtils.stripBidi(rawLine).trimStart();
+            // Fast first-char check before regex for performance on large files
+            const c0 = cleanLine.charCodeAt(0);
+            if (c0 !== 91 && (c0 < 48 || c0 > 57)) continue;
+
+            const h = this.matchHeader(cleanLine);
+            if (h) {
+              candidateHeaders.push(h);
+              lineHeaderMap[i] = h;
+              if (h.isBracket) hasBracket = true;
+              else hasDash = true;
+              if (h.hasAmPm) hasAmPm = true;
+            }
+          }
+
+          if (candidateHeaders.length === 0) {
+            return {
+              ok: false,
+              errorTitle: 'WhatsApp söhbət formatı tanınmadı',
+              errorMessage: 'Faylda düzgün tarix və saat başlıqlı mesaj sətirləri tapılmadı. Zəhmət olmasa WhatsApp-dan birbaşa ixrac edilmiş ".txt" faylı yükləyin (məsələn: "21/12/2026, 10:30 - Ad: Mesaj" və ya "[21.12.2026, 10:30:00] Ad: Mesaj").'
+            };
+          }
+
+          const dateOrder = this.detectDateOrder(candidateHeaders);
+
+          // Pass 2: Aggregate strictly by calendar day (NO hourly grouping!)
+          // Map<isoDate, Map<participantName, count>>
+          const dayMap = new Map();
+          const participantTotals = new Map();
+          let totalMessages = 0;
+          let systemCount = 0;
+          let mediaCount = 0;
+          let multilineExtras = 0;
+          let activeMessage = null;
+          let activeMessageMarkedMedia = false;
+
+          for (let i = 0; i < lines.length; i++) {
+            const h = lineHeaderMap[i];
+            if (h) {
+              const isoDate = this.resolveDate(h, dateOrder);
+              if (!isoDate) {
+                // Treat invalid calendar line as continuation if inside a message
+                if (activeMessage) multilineExtras++;
+                continue;
+              }
+              const parsed = this.splitSenderAndBody(h.rest);
+              if (parsed.isSystem) {
+                systemCount++;
+                activeMessage = null;
+                activeMessageMarkedMedia = false;
+                continue;
+              }
+
+              // Record message ONCE (hours & minutes are strictly discarded here)
+              activeMessage = { isoDate, sender: parsed.sender };
+              activeMessageMarkedMedia = this.RE_MEDIA.test(parsed.body);
+              if (activeMessageMarkedMedia) mediaCount++;
+
+              totalMessages++;
+              participantTotals.set(parsed.sender, (participantTotals.get(parsed.sender) || 0) + 1);
+
+              let perDay = dayMap.get(isoDate);
+              if (!perDay) {
+                perDay = new Map();
+                dayMap.set(isoDate, perDay);
+              }
+              perDay.set(parsed.sender, (perDay.get(parsed.sender) || 0) + 1);
+            } else if (activeMessage && lines[i].trim().length > 0) {
+              // Continuation line of a multi-line message: NEVER counted as a new message!
+              multilineExtras++;
+              if (!activeMessageMarkedMedia && this.RE_MEDIA.test(lines[i])) {
+                mediaCount++;
+                activeMessageMarkedMedia = true;
+              }
+            }
+          }
+
+          if (totalMessages === 0) {
+            return {
+              ok: false,
+              errorTitle: 'İştirakçı mesajı tapılmadı',
+              errorMessage: `Faylda ${systemCount} sistem bildirişi tapıldı, lakin heç bir istifadəçi mesajı mövcud deyil.`
+            };
+          }
+
+          // Sort participants by total message count descending
+          const participants = Array.from(participantTotals.entries())
+            .map(([name, count]) => ({ name, count }))
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'az'));
+
+          // Sort active calendar dates strictly chronologically
+          const sortedDates = Array.from(dayMap.keys()).sort();
+
+          const formatParts = [];
+          if (hasBracket && hasDash) formatParts.push('Qarışıq (iOS/Android)');
+          else if (hasBracket) formatParts.push('iOS […]');
+          else formatParts.push('Android/Desktop');
+          formatParts.push(dateOrder === 'MDY' ? 'ABŞ (MM/DD/YYYY)' : dateOrder === 'YMD' ? 'ISO (YYYY-MM-DD)' : 'DD/MM/YYYY');
+          formatParts.push(hasAmPm ? '12 saat' : '24 saat');
+
+          return {
+            ok: true,
+            dayMap,
+            sortedDates,
+            participants,
+            totalAllParticipantsMessages: totalMessages,
+            systemCount,
+            mediaCount,
+            multilineExtras,
+            dateOrder,
+            formatLabel: formatParts.join(' · ')
+          };
+        }
+      };
+
+      /* =====================================================================
+         3. StatsEngine — Computes consistent daily-only metrics for P1 & P2
+         ===================================================================== */
+      const StatsEngine = {
+        compute(parsed, p1Name, p2Name) {
+          const rows = [];
+          let p1Total = 0;
+          let p2Total = 0;
+          let p1ActiveDays = 0;
+          let p2ActiveDays = 0;
+          let bothActiveDays = 0;
+          let p1MaxDay = 0;
+          let p2MaxDay = 0;
+
+          let maxTotal = -1;
+          let minTotal = Infinity;
+
+          const hasP2 = Boolean(p2Name);
+
+          for (let i = 0; i < parsed.sortedDates.length; i++) {
+            const iso = parsed.sortedDates[i];
+            const perDay = parsed.dayMap.get(iso);
+            const c1 = perDay.get(p1Name) || 0;
+            const c2 = hasP2 ? (perDay.get(p2Name) || 0) : 0;
+            const total = c1 + c2;
+
+            // Rule: ONLY days with at least 1 message are included!
+            if (total === 0) continue;
+
+            p1Total += c1;
+            p2Total += c2;
+            if (c1 > 0) p1ActiveDays++;
+            if (c2 > 0) p2ActiveDays++;
+            if (c1 > 0 && c2 > 0) bothActiveDays++;
+            if (c1 > p1MaxDay) p1MaxDay = c1;
+            if (c2 > p2MaxDay) p2MaxDay = c2;
+
+            if (total > maxTotal) maxTotal = total;
+            if (total < minTotal) minTotal = total;
+
+            rows.push({
+              iso,
+              dateLabel: FormatUtils.isoToDisplay(iso),
+              shortDate: FormatUtils.shortDate(iso),
+              p1: c1,
+              p2: c2,
+              total
+            });
+          }
+
+          const totalMessages = p1Total + p2Total;
+          const activeDays = rows.length;
+          const avgPerDay = activeDays > 0 ? totalMessages / activeDays : 0;
+
+          const maxDays = activeDays > 0 ? rows.filter(r => r.total === maxTotal) : [];
+          const minDays = activeDays > 0 ? rows.filter(r => r.total === minTotal) : [];
+
+          const firstDate = activeDays > 0 ? rows[0].dateLabel : '—';
+          const lastDate = activeDays > 0 ? rows[activeDays - 1].dateLabel : '—';
+
+          return {
+            p1Name,
+            p2Name: hasP2 ? p2Name : 'İştirakçı 2 (yoxdur)',
+            hasP2,
+            rows,
+            totalMessages,
+            p1Total,
+            p2Total,
+            p1Pct: totalMessages > 0 ? (p1Total / totalMessages) * 100 : 0,
+            p2Pct: totalMessages > 0 ? (p2Total / totalMessages) * 100 : 0,
+            activeDays,
+            p1ActiveDays,
+            p2ActiveDays,
+            bothActiveDays,
+            p1MaxDay,
+            p2MaxDay,
+            p1Avg: p1ActiveDays > 0 ? p1Total / p1ActiveDays : 0,
+            p2Avg: p2ActiveDays > 0 ? p2Total / p2ActiveDays : 0,
+            avgPerDay,
+            maxTotal: activeDays > 0 ? maxTotal : 0,
+            minTotal: activeDays > 0 ? minTotal : 0,
+            maxDays,
+            minDays,
+            firstDate,
+            lastDate,
+            excludedMessages: parsed.totalAllParticipantsMessages - totalMessages
+          };
+        }
+      };
+
+      /* =====================================================================
+         4. ChartsRenderer — High-DPI Canvas + SVG charts with hover tooltip
+         ===================================================================== */
+      const ChartsRenderer = {
+        dailyState: {
+          stats: null,
+          mode: 'stacked',
+          hitAreas: [],
+          hoverIndex: -1
+        },
+
+        renderDailyChart(canvas, stats, mode) {
+          this.dailyState.stats = stats;
+          this.dailyState.mode = mode || this.dailyState.mode;
+          this.drawDaily();
+        },
+
+        drawDaily() {
+          const canvas = document.getElementById('dailyChartCanvas');
+          const stats = this.dailyState.stats;
+          if (!canvas || !stats) return;
+
+          const wrap = canvas.parentElement;
+          const width = wrap.clientWidth;
+          const height = wrap.clientHeight || 290;
+          if (width <= 0 || height <= 0) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, width, height);
+
+          const rows = stats.rows;
+          if (!rows.length) return;
+
+          const pad = { top: 20, right: this.dailyState.mode === 'total' ? 42 : 24, bottom: 42, left: 50 };
+          const plotW = Math.max(40, width - pad.left - pad.right);
+          const plotH = Math.max(40, height - pad.top - pad.bottom);
+
+          const rawMax = stats.maxTotal || 1;
+          const yStep = this.niceStep(rawMax, 4);
+          const yMax = Math.ceil(rawMax / yStep) * yStep;
+
+          // Horizontal gridlines & Y axis ticks
+          ctx.font = '500 11px Inter, -apple-system, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+
+          const ticks = Math.round(yMax / yStep);
+          for (let i = 0; i <= ticks; i++) {
+            const val = i * yStep;
+            const y = pad.top + plotH - (val / yMax) * plotH;
+            ctx.strokeStyle = i === 0 ? 'rgba(148,197,255,0.22)' : 'rgba(148,197,255,0.08)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, Math.round(y) + 0.5);
+            ctx.lineTo(width - pad.right, Math.round(y) + 0.5);
+            ctx.stroke();
+
+            ctx.fillStyle = '#6c83a6';
+            ctx.fillText(FormatUtils.formatNumber(val), pad.left - 9, y);
+          }
+
+          const n = rows.length;
+          const slotW = plotW / n;
+          const hitAreas = [];
+
+          if (this.dailyState.mode === 'stacked') {
+            const gap = n > 60 ? 1 : n > 25 ? 2 : 5;
+            const barW = Math.max(2, Math.min(38, slotW - gap));
+
+            for (let i = 0; i < n; i++) {
+              const r = rows[i];
+              const cx = pad.left + slotW * i + slotW / 2;
+              const x = cx - barW / 2;
+              const h1 = (r.p1 / yMax) * plotH;
+              const h2 = (r.p2 / yMax) * plotH;
+              const y1 = pad.top + plotH - h1;
+              const y2 = y1 - h2;
+              const isHover = i === this.dailyState.hoverIndex;
+
+              if (isHover) {
+                ctx.fillStyle = 'rgba(125, 211, 252, 0.08)';
+                ctx.fillRect(pad.left + slotW * i, pad.top, slotW, plotH);
+              }
+
+              // P1 bar (Ice Blue)
+              if (h1 > 0) {
+                ctx.fillStyle = isHover ? '#7dd3fc' : '#38bdf8';
+                this.roundTopRect(ctx, x, y1, barW, h1, h2 > 0 ? 0 : Math.min(5, barW / 2));
+                ctx.fill();
+              }
+
+              // P2 bar (Emerald Green stacked on top)
+              if (h2 > 0) {
+                ctx.fillStyle = isHover ? '#6ee7b7' : '#34d399';
+                this.roundTopRect(ctx, x, y2, barW, h2, Math.min(5, barW / 2));
+                ctx.fill();
+              }
+
+              hitAreas.push({
+                x: pad.left + slotW * i,
+                w: slotW,
+                cx,
+                cy: Math.min(y2, y1),
+                row: r
+              });
+            }
+          } else {
+            // Total daily line + soft area chart
+            const points = rows.map((r, i) => {
+              const cx = n === 1 ? pad.left + plotW / 2 : pad.left + (plotW / (n - 1)) * i;
+              const cy = pad.top + plotH - (r.total / yMax) * plotH;
+              return { cx, cy, row: r };
+            });
+
+            // Area fill
+            const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.30)');
+            grad.addColorStop(1, 'rgba(52, 211, 153, 0.02)');
+            ctx.beginPath();
+            ctx.moveTo(points[0].cx, pad.top + plotH);
+            points.forEach(p => ctx.lineTo(p.cx, p.cy));
+            ctx.lineTo(points[points.length - 1].cx, pad.top + plotH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Line stroke
+            const lineGrad = ctx.createLinearGradient(pad.left, 0, width - pad.right, 0);
+            lineGrad.addColorStop(0, '#38bdf8');
+            lineGrad.addColorStop(1, '#34d399');
+            ctx.beginPath();
+            points.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.cx, p.cy) : ctx.lineTo(p.cx, p.cy)));
+            ctx.strokeStyle = lineGrad;
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Dots & hit areas
+            const showAllDots = n <= 42;
+            for (let i = 0; i < points.length; i++) {
+              const p = points[i];
+              const isHover = i === this.dailyState.hoverIndex;
+              if (isHover) {
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.32)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(p.cx, pad.top);
+                ctx.lineTo(p.cx, pad.top + plotH);
+                ctx.stroke();
+              }
+              if (showAllDots || isHover) {
+                ctx.beginPath();
+                ctx.arc(p.cx, p.cy, isHover ? 5.5 : 3.2, 0, Math.PI * 2);
+                ctx.fillStyle = isHover ? '#6ee7b7' : '#7dd3fc';
+                ctx.fill();
+                ctx.strokeStyle = '#050c1a';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+              }
+              const half = n === 1 ? plotW / 2 : (plotW / (n - 1)) / 2;
+              hitAreas.push({
+                x: p.cx - half,
+                w: half * 2,
+                cx: p.cx,
+                cy: p.cy,
+                row: p.row
+              });
+            }
+          }
+
+          // Adaptive X-axis date labels (strictly calendar dates, no hours!)
+          const maxLabels = Math.max(2, Math.floor(plotW / 76));
+          const step = Math.max(1, Math.ceil(n / maxLabels));
+          ctx.fillStyle = '#6c83a6';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.font = '500 11px Inter, -apple-system, sans-serif';
+
+          for (let i = 0; i < n; i += step) {
+            const area = hitAreas[i];
+            if (!area) continue;
+            const label = n <= 8 ? area.row.dateLabel : area.row.shortDate;
+            ctx.fillText(label, area.cx, pad.top + plotH + 12);
+          }
+          // Ensure final date label is visible if well spaced
+          if (n > 1 && (n - 1) % step !== 0) {
+            const prevIdx = Math.floor((n - 1) / step) * step;
+            if (hitAreas[n - 1].cx - hitAreas[prevIdx].cx > 58) {
+              ctx.fillText(hitAreas[n - 1].row.shortDate, hitAreas[n - 1].cx, pad.top + plotH + 12);
+            }
+          }
+
+          this.dailyState.hitAreas = hitAreas;
+        },
+
+        niceStep(maxVal, targetTicks) {
+          const rough = maxVal / targetTicks;
+          const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(1, rough))));
+          const norm = rough / pow10;
+          if (norm <= 1) return Math.max(1, 1 * pow10);
+          if (norm <= 2) return 2 * pow10;
+          if (norm <= 5) return 5 * pow10;
+          return 10 * pow10;
+        },
+
+        roundTopRect(ctx, x, y, w, h, r) {
+          const radius = Math.min(r, w / 2, h);
+          ctx.beginPath();
+          if (radius <= 0) {
+            ctx.rect(x, y, w, h);
+          } else {
+            ctx.moveTo(x, y + h);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.lineTo(x + w - radius, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+            ctx.lineTo(x + w, y + h);
+            ctx.closePath();
+          }
+        },
+
+        renderComparison(container, stats) {
+          const metrics = [
+            {
+              label: 'Ümumi mesaj sayı',
+              v1: stats.p1Total,
+              v2: stats.p2Total,
+              fmt: v => FormatUtils.formatNumber(v)
+            },
+            {
+              label: 'Yazdığı aktiv gün sayı',
+              v1: stats.p1ActiveDays,
+              v2: stats.p2ActiveDays,
+              fmt: v => `${FormatUtils.formatNumber(v)} gün`
+            },
+            {
+              label: 'Bir gündə maksimum mesaj',
+              v1: stats.p1MaxDay,
+              v2: stats.p2MaxDay,
+              fmt: v => FormatUtils.formatNumber(v)
+            },
+            {
+              label: 'Orta mesaj (öz aktiv günlərində)',
+              v1: stats.p1Avg,
+              v2: stats.p2Avg,
+              fmt: v => v.toFixed(1)
+            }
+          ];
+
+          container.innerHTML = metrics.map(m => {
+            const maxVal = Math.max(m.v1, m.v2, 1);
+            const w1 = (m.v1 / maxVal) * 100;
+            const w2 = (m.v2 / maxVal) * 100;
+            return `
+              <div>
+                <div class="compare-metric-label">
+                  <span>${FormatUtils.escapeHtml(m.label)}</span>
+                </div>
+                <div class="compare-bars">
+                  <div class="compare-bar-row">
+                    <span class="compare-name" title="${FormatUtils.escapeHtml(stats.p1Name)}">${FormatUtils.escapeHtml(stats.p1Name)}</span>
+                    <div class="compare-track"><div class="compare-fill blue" style="width:${w1.toFixed(1)}%"></div></div>
+                    <span class="compare-val tabular">${m.fmt(m.v1)}</span>
+                  </div>
+                  <div class="compare-bar-row">
+                    <span class="compare-name" title="${FormatUtils.escapeHtml(stats.p2Name)}">${FormatUtils.escapeHtml(stats.p2Name)}</span>
+                    <div class="compare-track"><div class="compare-fill green" style="width:${w2.toFixed(1)}%"></div></div>
+                    <span class="compare-val tabular">${m.fmt(m.v2)}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        },
+
+        renderDonut(stats) {
+          const arc1 = document.getElementById('donutArcP1');
+          const arc2 = document.getElementById('donutArcP2');
+          const totalEl = document.getElementById('donutTotal');
+          const legendEl = document.getElementById('donutLegend');
+
+          const r = 46;
+          const circ = 2 * Math.PI * r;
+          const len1 = stats.totalMessages > 0 ? (stats.p1Total / stats.totalMessages) * circ : 0;
+          const len2 = stats.totalMessages > 0 ? (stats.p2Total / stats.totalMessages) * circ : 0;
+
+          arc1.style.transition = 'stroke-dasharray 700ms cubic-bezier(0.22, 1, 0.36, 1)';
+          arc2.style.transition = 'stroke-dasharray 700ms cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1)';
+
+          arc1.setAttribute('stroke-dasharray', `${len1} ${circ}`);
+          arc1.setAttribute('stroke-dashoffset', '0');
+
+          arc2.setAttribute('stroke-dasharray', `${len2} ${circ}`);
+          arc2.setAttribute('stroke-dashoffset', `${-len1}`);
+
+          totalEl.textContent = FormatUtils.formatNumber(stats.totalMessages);
+
+          legendEl.innerHTML = `
+            <div class="donut-legend-row">
+              <span class="donut-legend-name"><span class="swatch swatch-blue"></span>${FormatUtils.escapeHtml(stats.p1Name)}</span>
+              <span class="donut-legend-stats tabular">${FormatUtils.formatNumber(stats.p1Total)} <span class="pct-chip pct-blue">${FormatUtils.formatPercent(stats.p1Total, stats.totalMessages)}</span></span>
+            </div>
+            <div class="donut-legend-row">
+              <span class="donut-legend-name"><span class="swatch swatch-green"></span>${FormatUtils.escapeHtml(stats.p2Name)}</span>
+              <span class="donut-legend-stats tabular">${FormatUtils.formatNumber(stats.p2Total)} <span class="pct-chip pct-green">${FormatUtils.formatPercent(stats.p2Total, stats.totalMessages)}</span></span>
+            </div>
+          `;
+        },
+
+        bindDailyTooltip() {
+          const canvas = document.getElementById('dailyChartCanvas');
+          const tooltip = document.getElementById('chartTooltip');
+          if (!canvas || !tooltip) return;
+
+          const showTooltip = (clientX, clientY) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = clientX - rect.left;
+            const my = clientY - rect.top;
+            const areas = this.dailyState.hitAreas;
+            const stats = this.dailyState.stats;
+            if (!areas.length || !stats || my < 0 || my > rect.height) {
+              hideTooltip();
+              return;
+            }
+
+            let foundIdx = -1;
+            for (let i = 0; i < areas.length; i++) {
+              const a = areas[i];
+              if (mx >= a.x && mx <= a.x + a.w) {
+                foundIdx = i;
+                break;
+              }
+            }
+
+            if (foundIdx === -1) {
+              hideTooltip();
+              return;
+            }
+
+            if (this.dailyState.hoverIndex !== foundIdx) {
+              this.dailyState.hoverIndex = foundIdx;
+              this.drawDaily();
+            }
+
+            const r = areas[foundIdx].row;
+            tooltip.innerHTML = `
+              <div class="tt-date tabular">${r.dateLabel}</div>
+              <div class="tt-row">
+                <span class="tt-row-label"><span class="swatch swatch-blue"></span>${FormatUtils.escapeHtml(stats.p1Name)}</span>
+                <strong>${FormatUtils.formatNumber(r.p1)}</strong>
+              </div>
+              <div class="tt-row">
+                <span class="tt-row-label"><span class="swatch swatch-green"></span>${FormatUtils.escapeHtml(stats.p2Name)}</span>
+                <strong>${FormatUtils.formatNumber(r.p2)}</strong>
+              </div>
+              <div class="tt-row tt-total">
+                <span>Günlük cəmi</span>
+                <strong>${FormatUtils.formatNumber(r.total)}</strong>
+              </div>
+            `;
+            tooltip.classList.remove('hidden');
+
+            const ttRect = tooltip.getBoundingClientRect();
+            let left = clientX + 16;
+            let top = clientY - ttRect.height - 12;
+            if (left + ttRect.width > window.innerWidth - 12) {
+              left = clientX - ttRect.width - 16;
+            }
+            if (top < 12) {
+              top = clientY + 18;
+            }
+            tooltip.style.left = `${Math.max(8, left)}px`;
+            tooltip.style.top = `${Math.max(8, top)}px`;
+          };
+
+          const hideTooltip = () => {
+            tooltip.classList.add('hidden');
+            if (this.dailyState.hoverIndex !== -1) {
+              this.dailyState.hoverIndex = -1;
+              this.drawDaily();
+            }
+          };
+
+          canvas.addEventListener('mousemove', e => showTooltip(e.clientX, e.clientY));
+          canvas.addEventListener('mouseleave', hideTooltip);
+          canvas.addEventListener('touchstart', e => {
+            if (e.touches[0]) showTooltip(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+        }
+      };
+
+      /* =====================================================================
+         5. Sample Chat Data (realistic Azerbaijani WhatsApp export)
+         ===================================================================== */
+      const SAMPLE_CHAT_TEXT = [
+        '14/12/2026, 09:05 - Mesajlar və zənglər uçdan-uca şifrələnib. Bu söhbətdən kənarda heç kim, hətta WhatsApp da onları oxuya və ya dinləyə bilməz.',
+        '14/12/2026, 09:12 - Leyla: Salam Rəşad! Sabahkı təqdimat hazırdırmı? 😊',
+        '14/12/2026, 09:14 - Rəşad: Salam Leyla! Demək olar ki, bitib.',
+        'Yalnız qrafiklər bölməsini yenidən yoxlamalıyam.',
+        'Axşam sənə yekun faylı göndərəcəm.',
+        '14/12/2026, 09:18 - Leyla: Əla, gözləyirəm. Çox sağ ol!',
+        '14/12/2026, 18:45 - Rəşad: <Media omitted>',
+        '14/12/2026, 18:46 - Rəşad: Budur, slaydların son versiyası.',
+        '14/12/2026, 18:52 - Leyla: Super alınıb! Rənglər də çox səliqəlidir 🔥',
+        '14/12/2026, 18:55 - Rəşad: Sevindim, sabah görüşərik.',
+        '15/12/2026, 11:02 - Rəşad: İclas 15 dəqiqəyə başlayır.',
+        '15/12/2026, 11:04 - Rəşad: Otaq 3B-dəyik.',
+        '16/12/2026, 10:15 - Leyla: Dünənki çıxış çox uğurlu keçdi!',
+        '16/12/2026, 10:16 - Leyla: Rəhbərlik dizaynı xüsusi bəyəndi.',
+        '16/12/2026, 10:20 - Rəşad: Düz deyirsən, komanda işi super oldu 💪',
+        '16/12/2026, 14:30 - Leyla: Yeni layihə üçün tələblər gəldi.',
+        '16/12/2026, 14:31 - Leyla: 1. Günlük statistika',
+        '2. Qrafik müqayisəsi',
+        '3. CSV ixracı',
+        '16/12/2026, 14:35 - Rəşad: Tamam, bu axşam strukturu quraram.',
+        '16/12/2026, 19:10 - Leyla: Coffee break edək sabah?',
+        '16/12/2026, 19:12 - Rəşad: Əlbəttə, saat 13:00 uyğundur.',
+        '18/12/2026, 12:40 - Leyla: Unutmadım, 20 dəqiqəyə çıxıram!',
+        '18/12/2026, 12:42 - Leyla: Şəkil də çəkdim sənə göstərməyə.',
+        '18/12/2026, 12:42 - Leyla: <Media omitted>',
+        '19/12/2026, 09:00 - Rəşad: Sabahın xeyir!',
+        '19/12/2026, 09:05 - Leyla: Sabahın xeyir Rəşad, necəsən?',
+        '19/12/2026, 09:07 - Rəşad: Əla, bu gün bütün testləri tamamlayırıq.',
+        '19/12/2026, 09:09 - Leyla: Mən də mobil versiyanı yoxlayıram.',
+        '19/12/2026, 09:11 - Rəşad: Əsas odur ki, saatlıq bölgü olmasın, yalnız təqvim günləri.',
+        '19/12/2026, 09:15 - Leyla: Bəli, tam elə edirik! 👍',
+        '19/12/2026, 15:22 - Rəşad: CSV eksportu da hazırdır, Excel-də Azərbaycan hərfləri düzgün açılır.',
+        '19/12/2026, 15:25 - Leyla: Əla işdir! Çox təşəkkür edirəm.',
+        '19/12/2026, 15:28 - Rəşad: Nə vaxt istəsən!',
+        '19/12/2026, 16:04 - Leyla: Faylı sınaq üçün göndərirəm.',
+        '19/12/2026, 16:04 - Leyla: <Media omitted>',
+        '19/12/2026, 16:09 - Rəşad: Aldım, indi baxıram.',
+        '20/12/2026, 20:15 - Rəşad: Sabah yeni həftəyə hazırıq.',
+        '20/12/2026, 20:17 - Leyla: Bəli, hər şey qaydasındadır ✨',
+        '20/12/2026, 20:20 - Rəşad: Gecən xeyrə!',
+        '20/12/2026, 20:21 - Leyla: Sənə də!',
+        '21/12/2026, 10:30 - Leyla: Yeni faylları yüklədim, nəticələr dəqiq üst-üstə düşür.',
+        '21/12/2026, 10:33 - Rəşad: Çox yaxşı, cədvəldə boş günlər görünmür?',
+        '21/12/2026, 10:35 - Leyla: Yox, 17.12.2026 tarixində mesaj yox idi və avtomatik çıxarılıb.',
+        '21/12/2026, 10:38 - Rəşad: Super! 15.12 və 18.12-də də sıfırlar düzgün göstərilir.',
+        '22/12/2026, 13:12 - Rəşad: Yekun versiya hazırdır 🚀',
+        '22/12/2026, 13:15 - Leyla: Təbriklər! Möhtəşəm görünür.',
+        '22/12/2026, 13:18 - Rəşad: Həqiqətən təmiz və sürətli işləyir.',
+        '22/12/2026, 13:20 - Leyla: Uğurlarımız bol olsun! 🎉'
+      ].join('\n');
+
+      /* =====================================================================
+         6. UIController — Coordinates state, rendering, filtering & CSV export
+         ===================================================================== */
+      const UIController = {
+        state: {
+          fileName: '',
+          fileSize: 0,
+          parsed: null,
+          stats: null,
+          selectedP1: '',
+          selectedP2: '',
+          chartMode: 'stacked',
+          rowFilter: 'all',
+          rowSearch: '',
+          rowSort: 'date-asc',
+          showAllRows: false,
+          INITIAL_ROW_LIMIT: 120
+        },
+
+        els: {},
+
+        init() {
+          this.cacheEls();
+          this.bindEvents();
+          ChartsRenderer.bindDailyTooltip();
+        },
+
+        cacheEls() {
+          const ids = [
+            'fileInput', 'dropzone', 'btnChooseFile', 'btnLoadDemo', 'btnUploadNew', 'btnExportCsv',
+            'errorAlert', 'errorTitle', 'errorMessage',
+            'welcomeView', 'loadingView', 'loadingMeta', 'dashboardView',
+            'fileNameDisplay', 'fileSizeDisplay', 'dateRangeDisplay', 'formatDetectedDisplay', 'fileMetaTags',
+            'multiParticipantCard', 'multiTitle', 'multiDesc', 'selectParticipant1', 'selectParticipant2', 'allParticipantsPills',
+            'kpiTotalMessages', 'kpiTotalFoot',
+            'kpiP1Name', 'kpiP1Count', 'kpiP1Pct', 'kpiP1Days', 'kpiP1Bar',
+            'kpiP2Name', 'kpiP2Count', 'kpiP2Pct', 'kpiP2Days', 'kpiP2Bar',
+            'kpiActiveDays', 'kpiAvgPerDay',
+            'kpiMaxDayDate', 'kpiMaxDayDetail',
+            'kpiMinDayDate', 'kpiMinDayDetail',
+            'kpiBothDays', 'kpiBothDaysDetail',
+            'dailyChartLegend', 'comparisonBars',
+            'filterBtnP1', 'filterBtnP2',
+            'thP1Name', 'thP2Name',
+            'tableSearch', 'tableSort', 'dailyTableBody', 'dailyTableFoot', 'tableSummaryText', 'btnShowAllRows'
+          ];
+          ids.forEach(id => { this.els[id] = document.getElementById(id); });
+        },
+
+        bindEvents() {
+          // Upload triggers
+          this.els.btnChooseFile.addEventListener('click', e => {
+            e.stopPropagation();
+            this.els.fileInput.value = '';
+            this.els.fileInput.click();
+          });
+
+          this.els.btnUploadNew.addEventListener('click', () => {
+            this.els.fileInput.value = '';
+            this.els.fileInput.click();
+          });
+
+          this.els.dropzone.addEventListener('click', () => {
+            this.els.fileInput.value = '';
+            this.els.fileInput.click();
+          });
+
+          this.els.dropzone.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              this.els.fileInput.value = '';
+              this.els.fileInput.click();
+            }
+          });
+
+          this.els.fileInput.addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (file) this.handleFile(file);
+          });
+
+          // Drag & drop
+          ['dragenter', 'dragover'].forEach(ev => {
+            this.els.dropzone.addEventListener(ev, e => {
+              e.preventDefault();
+              e.stopPropagation();
+              this.els.dropzone.classList.add('is-dragover');
+            });
+          });
+          ['dragleave', 'drop'].forEach(ev => {
+            this.els.dropzone.addEventListener(ev, e => {
+              e.preventDefault();
+              e.stopPropagation();
+              this.els.dropzone.classList.remove('is-dragover');
+            });
+          });
+          this.els.dropzone.addEventListener('drop', e => {
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) this.handleFile(file);
+          });
+
+          // Demo button
+          this.els.btnLoadDemo.addEventListener('click', e => {
+            e.stopPropagation();
+            this.hideError();
+            this.processText('numune_whatsapp_sohbeti.txt', new Blob([SAMPLE_CHAT_TEXT]).size, SAMPLE_CHAT_TEXT);
+          });
+
+          // CSV Export
+          this.els.btnExportCsv.addEventListener('click', () => this.exportCsv());
+
+          // Multi-participant selectors
+          this.els.selectParticipant1.addEventListener('change', () => {
+            const newP1 = this.els.selectParticipant1.value;
+            if (newP1 === this.state.selectedP2) {
+              this.state.selectedP2 = this.state.selectedP1;
+            }
+            this.state.selectedP1 = newP1;
+            this.state.showAllRows = false;
+            this.recomputeAndRender();
+          });
+
+          this.els.selectParticipant2.addEventListener('change', () => {
+            const newP2 = this.els.selectParticipant2.value;
+            if (newP2 === this.state.selectedP1) {
+              this.state.selectedP1 = this.state.selectedP2;
+            }
+            this.state.selectedP2 = newP2;
+            this.state.showAllRows = false;
+            this.recomputeAndRender();
+          });
+
+          // Chart mode toggle
+          document.querySelectorAll('[data-chart-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('[data-chart-mode]').forEach(b => b.classList.remove('is-active'));
+              btn.classList.add('is-active');
+              this.state.chartMode = btn.getAttribute('data-chart-mode');
+              ChartsRenderer.renderDailyChart(document.getElementById('dailyChartCanvas'), this.state.stats, this.state.chartMode);
+            });
+          });
+
+          // Table row filters
+          document.querySelectorAll('[data-row-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('[data-row-filter]').forEach(b => b.classList.remove('is-active'));
+              btn.classList.add('is-active');
+              this.state.rowFilter = btn.getAttribute('data-row-filter');
+              this.state.showAllRows = false;
+              this.renderTable();
+            });
+          });
+
+          // Table search & sort
+          this.els.tableSearch.addEventListener('input', e => {
+            this.state.rowSearch = e.target.value.trim().toLowerCase();
+            this.state.showAllRows = false;
+            this.renderTable();
+          });
+
+          this.els.tableSort.addEventListener('change', e => {
+            this.state.rowSort = e.target.value;
+            this.renderTable();
+          });
+
+          this.els.btnShowAllRows.addEventListener('click', () => {
+            this.state.showAllRows = true;
+            this.renderTable();
+          });
+
+          // Responsive canvas resize
+          let resizeTimer = null;
+          window.addEventListener('resize', () => {
+            if (!this.state.stats) return;
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => ChartsRenderer.drawDaily(), 80);
+          });
+        },
+
+        showError(title, message) {
+          this.els.errorTitle.textContent = title;
+          this.els.errorMessage.textContent = message;
+          this.els.errorAlert.classList.remove('hidden');
+        },
+
+        hideError() {
+          this.els.errorAlert.classList.add('hidden');
+        },
+
+        showToast(msg) {
+          const existing = document.querySelector('.toast');
+          if (existing) existing.remove();
+          const el = document.createElement('div');
+          el.className = 'toast';
+          el.textContent = msg;
+          document.body.appendChild(el);
+          setTimeout(() => {
+            el.style.transition = 'opacity 250ms ease';
+            el.style.opacity = '0';
+            setTimeout(() => el.remove(), 260);
+          }, 2600);
+        },
+
+        handleFile(file) {
+          this.hideError();
+
+          if (!file.name.toLowerCase().endsWith('.txt') && file.type && !file.type.includes('text')) {
+            this.showError(
+              'Yanlış fayl formatı',
+              `"${file.name}" dəstəklənmir. Zəhmət olmasa yalnız WhatsApp-dan ixrac edilmiş ".txt" faylı yükləyin.`
+            );
+            return;
+          }
+
+          if (file.size === 0) {
+            this.showError('Fayl boşdur', `"${file.name}" faylında heç bir məlumat yoxdur.`);
+            return;
+          }
+
+          this.els.welcomeView.classList.add('hidden');
+          this.els.dashboardView.classList.add('hidden');
+          this.els.loadingView.classList.remove('hidden');
+          this.els.loadingMeta.textContent = `${file.name} (${FormatUtils.formatBytes(file.size)}) oxunur...`;
+
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const content = String(ev.target.result || '');
+            // Yield a frame so spinner renders smoothly for large files
+            setTimeout(() => this.processText(file.name, file.size, content), 30);
+          };
+          reader.onerror = () => {
+            this.els.loadingView.classList.add('hidden');
+            this.els.welcomeView.classList.remove('hidden');
+            this.showError('Fayl oxunmadı', 'Faylı oxumaq mümkün olmadı. Başqa bir ".txt" faylı ilə yenidən cəhd edin.');
+          };
+          reader.readAsText(file, 'UTF-8');
+        },
+
+        processText(fileName, fileSize, text) {
+          if (!text.trim()) {
+            this.els.loadingView.classList.add('hidden');
+            if (!this.state.stats) this.els.welcomeView.classList.remove('hidden');
+            else this.els.dashboardView.classList.remove('hidden');
+            this.showError('Fayl boşdur', `"${fileName}" faylında oxunacaq mətn yoxdur.`);
+            return;
+          }
+
+          const parsed = ChatParser.parse(text);
+          if (!parsed.ok) {
+            this.els.loadingView.classList.add('hidden');
+            if (!this.state.stats) this.els.welcomeView.classList.remove('hidden');
+            else this.els.dashboardView.classList.remove('hidden');
+            this.showError(parsed.errorTitle, parsed.errorMessage);
+            return;
+          }
+
+          this.state.fileName = fileName;
+          this.state.fileSize = fileSize;
+          this.state.parsed = parsed;
+          this.state.selectedP1 = parsed.participants[0] ? parsed.participants[0].name : '';
+          this.state.selectedP2 = parsed.participants[1] ? parsed.participants[1].name : '';
+          this.state.rowFilter = 'all';
+          this.state.rowSearch = '';
+          this.state.rowSort = 'date-asc';
+          this.state.showAllRows = false;
+
+          this.els.tableSearch.value = '';
+          this.els.tableSort.value = 'date-asc';
+          document.querySelectorAll('[data-row-filter]').forEach(b => {
+            b.classList.toggle('is-active', b.getAttribute('data-row-filter') === 'all');
+          });
+
+          this.els.loadingView.classList.add('hidden');
+          this.els.welcomeView.classList.add('hidden');
+          this.els.dashboardView.classList.remove('hidden');
+          this.els.btnUploadNew.classList.remove('hidden');
+          this.els.btnExportCsv.classList.remove('hidden');
+
+          this.recomputeAndRender();
+        },
+
+        recomputeAndRender() {
+          const parsed = this.state.parsed;
+          if (!parsed) return;
+
+          const stats = StatsEngine.compute(parsed, this.state.selectedP1, this.state.selectedP2);
+          this.state.stats = stats;
+
+          this.renderFileBanner(parsed, stats);
+          this.renderMultiParticipantCard(parsed, stats);
+          this.renderKpis(stats);
+          this.renderLegendsAndHeaders(stats);
+
+          // Render charts
+          requestAnimationFrame(() => {
+            ChartsRenderer.renderDailyChart(document.getElementById('dailyChartCanvas'), stats, this.state.chartMode);
+            ChartsRenderer.renderComparison(this.els.comparisonBars, stats);
+            ChartsRenderer.renderDonut(stats);
+          });
+
+          this.renderTable();
+        },
+
+        renderFileBanner(parsed, stats) {
+          this.els.fileNameDisplay.textContent = this.state.fileName;
+          this.els.fileSizeDisplay.textContent = FormatUtils.formatBytes(this.state.fileSize);
+          this.els.dateRangeDisplay.textContent = `${stats.firstDate} — ${stats.lastDate}`;
+          this.els.formatDetectedDisplay.textContent = parsed.formatLabel;
+
+          const tags = [];
+          tags.push(`${parsed.participants.length} iştirakçı`);
+          if (parsed.mediaCount > 0) tags.push(`${FormatUtils.formatNumber(parsed.mediaCount)} media`);
+          if (parsed.systemCount > 0) tags.push(`${FormatUtils.formatNumber(parsed.systemCount)} sistem bildirişi ayrıldı`);
+          if (parsed.multilineExtras > 0) tags.push(`${FormatUtils.formatNumber(parsed.multilineExtras)} davam sətri birləşdirildi`);
+          this.els.fileMetaTags.innerHTML = tags.map(t => `<span class="tag">${FormatUtils.escapeHtml(t)}</span>`).join('');
+        },
+
+        renderMultiParticipantCard(parsed, stats) {
+          const count = parsed.participants.length;
+          if (count < 3) {
+            this.els.multiParticipantCard.classList.add('hidden');
+            return;
+          }
+
+          this.els.multiParticipantCard.classList.remove('hidden');
+          this.els.multiTitle.textContent = `Bu söhbətdə ${count} iştirakçı aşkarlandı`;
+          this.els.multiDesc.textContent =
+            `Heç bir iştirakçı gizlicə kənarlaşdırılmayıb. Hazırda seçilmiş iki iştirakçı üzrə ${FormatUtils.formatNumber(stats.totalMessages)} mesaj göstərilir ` +
+            `(digər ${count - 2} iştirakçıya aid ${FormatUtils.formatNumber(stats.excludedMessages)} mesaj kənarda saxlanılıb).`;
+
+          const buildOptions = selected =>
+            parsed.participants
+              .map(p => `<option value="${FormatUtils.escapeHtml(p.name)}"${p.name === selected ? ' selected' : ''}>${FormatUtils.escapeHtml(p.name)} (${FormatUtils.formatNumber(p.count)} mesaj)</option>`)
+              .join('');
+
+          this.els.selectParticipant1.innerHTML = buildOptions(this.state.selectedP1);
+          this.els.selectParticipant2.innerHTML = buildOptions(this.state.selectedP2);
+
+          this.els.allParticipantsPills.innerHTML = parsed.participants.map(p => {
+            let cls = 'p-pill';
+            if (p.name === this.state.selectedP1) cls += ' is-selected-p1';
+            else if (p.name === this.state.selectedP2) cls += ' is-selected-p2';
+            return `<span class="${cls}"><strong>${FormatUtils.escapeHtml(p.name)}</strong>: <span class="tabular">${FormatUtils.formatNumber(p.count)}</span></span>`;
+          }).join('');
+        },
+
+        renderKpis(stats) {
+          this.els.kpiTotalMessages.textContent = FormatUtils.formatNumber(stats.totalMessages);
+          this.els.kpiTotalFoot.textContent = stats.hasP2
+            ? `${FormatUtils.truncate(stats.p1Name, 18)} & ${FormatUtils.truncate(stats.p2Name, 18)}`
+            : `Tək iştirakçı aşkarlandı`;
+
+          this.els.kpiP1Name.textContent = stats.p1Name;
+          this.els.kpiP1Name.title = stats.p1Name;
+          this.els.kpiP1Count.textContent = FormatUtils.formatNumber(stats.p1Total);
+          this.els.kpiP1Pct.textContent = FormatUtils.formatPercent(stats.p1Total, stats.totalMessages);
+          this.els.kpiP1Days.textContent = `${FormatUtils.formatNumber(stats.p1ActiveDays)} aktiv gün`;
+          this.els.kpiP1Bar.style.width = `${stats.p1Pct.toFixed(1)}%`;
+
+          this.els.kpiP2Name.textContent = stats.p2Name;
+          this.els.kpiP2Name.title = stats.p2Name;
+          this.els.kpiP2Count.textContent = FormatUtils.formatNumber(stats.p2Total);
+          this.els.kpiP2Pct.textContent = FormatUtils.formatPercent(stats.p2Total, stats.totalMessages);
+          this.els.kpiP2Days.textContent = `${FormatUtils.formatNumber(stats.p2ActiveDays)} aktiv gün`;
+          this.els.kpiP2Bar.style.width = `${stats.p2Pct.toFixed(1)}%`;
+
+          this.els.kpiActiveDays.textContent = FormatUtils.formatNumber(stats.activeDays);
+          this.els.kpiAvgPerDay.textContent = `Orta: ${stats.avgPerDay.toFixed(1)} mesaj / gün`;
+
+          // Most active day (handle ties cleanly)
+          if (stats.maxDays.length > 0) {
+            const first = stats.maxDays[0];
+            this.els.kpiMaxDayDate.textContent = first.dateLabel;
+            const tieText = stats.maxDays.length > 1 ? ` (+${stats.maxDays.length - 1} gün eyni)` : '';
+            this.els.kpiMaxDayDetail.textContent = `${FormatUtils.formatNumber(stats.maxTotal)} mesaj (${first.p1} / ${first.p2})${tieText}`;
+          } else {
+            this.els.kpiMaxDayDate.textContent = '—';
+            this.els.kpiMaxDayDetail.textContent = '—';
+          }
+
+          // Least active day (among active days >= 1 message)
+          if (stats.minDays.length > 0) {
+            const first = stats.minDays[0];
+            this.els.kpiMinDayDate.textContent = first.dateLabel;
+            const tieText = stats.minDays.length > 1 ? ` (+${stats.minDays.length - 1} gün eyni)` : '';
+            this.els.kpiMinDayDetail.textContent = `${FormatUtils.formatNumber(stats.minTotal)} mesaj (${first.p1} / ${first.p2})${tieText}`;
+          } else {
+            this.els.kpiMinDayDate.textContent = '—';
+            this.els.kpiMinDayDetail.textContent = '—';
+          }
+
+          // Both-active balance
+          const bothPct = stats.activeDays > 0 ? (stats.bothActiveDays / stats.activeDays) * 100 : 0;
+          this.els.kpiBothDays.textContent = `${FormatUtils.formatNumber(stats.bothActiveDays)} / ${FormatUtils.formatNumber(stats.activeDays)} gün`;
+          this.els.kpiBothDaysDetail.textContent = `Hər iki iştirakçının yazdığı günlər (${bothPct.toFixed(0)}%)`;
+        },
+
+        renderLegendsAndHeaders(stats) {
+          this.els.dailyChartLegend.innerHTML = `
+            <span class="legend-item"><span class="swatch swatch-blue"></span>${FormatUtils.escapeHtml(stats.p1Name)}</span>
+            <span class="legend-item"><span class="swatch swatch-green"></span>${FormatUtils.escapeHtml(stats.p2Name)}</span>
+          `;
+
+          this.els.thP1Name.textContent = stats.p1Name;
+          this.els.thP2Name.textContent = stats.p2Name;
+          this.els.filterBtnP1.textContent = FormatUtils.truncate(stats.p1Name, 14);
+          this.els.filterBtnP2.textContent = FormatUtils.truncate(stats.p2Name, 14);
+        },
+
+        getFilteredRows() {
+          const stats = this.state.stats;
+          if (!stats) return [];
+          const q = this.state.rowSearch;
+          const filter = this.state.rowFilter;
+
+          let list = stats.rows.filter(r => {
+            if (filter === 'both' && !(r.p1 > 0 && r.p2 > 0)) return false;
+            if (filter === 'p1' && r.p1 === 0) return false;
+            if (filter === 'p2' && r.p2 === 0) return false;
+            if (q && !r.dateLabel.includes(q) && !r.iso.includes(q)) return false;
+            return true;
+          });
+
+          const sort = this.state.rowSort;
+          if (sort === 'date-asc') list.sort((a, b) => a.iso.localeCompare(b.iso));
+          else if (sort === 'date-desc') list.sort((a, b) => b.iso.localeCompare(a.iso));
+          else if (sort === 'total-desc') list.sort((a, b) => b.total - a.total || a.iso.localeCompare(b.iso));
+          else if (sort === 'total-asc') list.sort((a, b) => a.total - b.total || a.iso.localeCompare(b.iso));
+
+          return list;
+        },
+
+        renderTable() {
+          const stats = this.state.stats;
+          if (!stats) return;
+
+          const filtered = this.getFilteredRows();
+          const totalFilteredCount = filtered.length;
+          const visible = this.state.showAllRows ? filtered : filtered.slice(0, this.state.INITIAL_ROW_LIMIT);
+
+          if (filtered.length === 0) {
+            this.els.dailyTableBody.innerHTML = `
+              <tr class="empty-row"><td colspan="4">Seçilmiş filtr və ya axtarışa uyğun gün tapılmadı.</td></tr>
+            `;
+            this.els.dailyTableFoot.innerHTML = '';
+            this.els.tableSummaryText.textContent = '0 gün göstərilir';
+            this.els.btnShowAllRows.classList.add('hidden');
+            return;
+          }
+
+          let sumP1 = 0;
+          let sumP2 = 0;
+          for (let i = 0; i < filtered.length; i++) {
+            sumP1 += filtered[i].p1;
+            sumP2 += filtered[i].p2;
+          }
+          const sumTotal = sumP1 + sumP2;
+
+          this.els.dailyTableBody.innerHTML = visible.map(r => {
+            const p1Ratio = r.total > 0 ? (r.p1 / r.total) * 100 : 0;
+            const p2Ratio = 100 - p1Ratio;
+            const isMax = stats.activeDays > 1 && r.total === stats.maxTotal;
+            const isMin = stats.activeDays > 1 && r.total === stats.minTotal && r.total !== stats.maxTotal;
+            const badge = isMax
+              ? '<span class="peak-badge">Ən çox</span>'
+              : isMin
+              ? '<span class="low-badge">Ən az</span>'
+              : '';
+
+            return `
+              <tr>
+                <td>
+                  <span class="cell-date tabular">${r.dateLabel}${badge}</span>
+                </td>
+                <td class="num tabular ${r.p1 === 0 ? 'cell-zero' : 'cell-blue'}">${FormatUtils.formatNumber(r.p1)}</td>
+                <td class="num tabular ${r.p2 === 0 ? 'cell-zero' : 'cell-green'}">${FormatUtils.formatNumber(r.p2)}</td>
+                <td class="num tabular">
+                  <span class="total-cell-inner">
+                    <span class="ratio-bar" aria-hidden="true">
+                      <span class="ratio-seg-blue" style="width:${p1Ratio.toFixed(1)}%"></span>
+                      <span class="ratio-seg-green" style="width:${p2Ratio.toFixed(1)}%"></span>
+                    </span>
+                    <strong>${FormatUtils.formatNumber(r.total)}</strong>
+                  </span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          this.els.dailyTableFoot.innerHTML = `
+            <tr>
+              <td>Cəmi (${FormatUtils.formatNumber(totalFilteredCount)} aktiv gün)</td>
+              <td class="num tabular" style="color:var(--accent-blue-bright)">${FormatUtils.formatNumber(sumP1)}</td>
+              <td class="num tabular" style="color:var(--accent-green-bright)">${FormatUtils.formatNumber(sumP2)}</td>
+              <td class="num tabular">${FormatUtils.formatNumber(sumTotal)}</td>
+            </tr>
+          `;
+
+          if (visible.length < totalFilteredCount) {
+            this.els.tableSummaryText.textContent = `${FormatUtils.formatNumber(visible.length)} / ${FormatUtils.formatNumber(totalFilteredCount)} gün göstərilir`;
+            this.els.btnShowAllRows.textContent = `Hamısını göstər (${FormatUtils.formatNumber(totalFilteredCount)} gün)`;
+            this.els.btnShowAllRows.classList.remove('hidden');
+          } else {
+            this.els.tableSummaryText.textContent = `Cəmi ${FormatUtils.formatNumber(totalFilteredCount)} aktiv gün (mesaj olmayan günlər daxil deyil)`;
+            this.els.btnShowAllRows.classList.add('hidden');
+          }
+        },
+
+        exportCsv() {
+          const stats = this.state.stats;
+          if (!stats || !stats.rows.length) return;
+
+          const headers = ['Tarix', stats.p1Name, stats.p2Name, 'Cəmi'];
+          const lines = [headers.map(h => FormatUtils.escapeCsv(h)).join(',')];
+
+          // Always export strictly chronological daily rows (no hours!)
+          for (let i = 0; i < stats.rows.length; i++) {
+            const r = stats.rows[i];
+            lines.push([r.dateLabel, r.p1, r.p2, r.total].map(v => FormatUtils.escapeCsv(v)).join(','));
+          }
+          lines.push(['Cəmi', stats.p1Total, stats.p2Total, stats.totalMessages].map(v => FormatUtils.escapeCsv(v)).join(','));
+
+          // UTF-8 BOM ensures Excel opens Azerbaijani letters properly
+          const csvContent = '\uFEFF' + lines.join('\r\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+
+          const baseName = this.state.fileName.replace(/\.txt$/i, '') || 'chatscope';
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${baseName}_gunluk_statistika.csv`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+          this.showToast('Gündəlik statistika CSV formatında yükləndi.');
+        }
+      };
+
+      // Boot application
+      UIController.init();
+
+      // Expose read-only references for automated verification if needed
+      window.ChatScope = { FormatUtils, ChatParser, StatsEngine, UIController };
+    })();
+  </script>
+</body>
+</html>
