@@ -2,7 +2,6 @@
 
 WhatsApp-dan ixrac edilən `.txt` söhbət fayllarını brauzerdə **100% lokal** analiz edən, yalnız təqvim günlərinə görə dəqiq statistika və qrafiklər yaradan veb tətbiq.
 
-- **Canlı istifadə (GitHub Pages):** https://n4dlr.github.io/chatscope-whatsapp-analyzer/
 - **Tək fayl kimi yükləmə:** `index.html` faylını yükləyib istənilən brauzerdə (Android Chrome, masaüstü Chrome və s.) oflayn açın.
 - **Məxfilik:** Heç bir backend və verilənlər bazası yoxdur. Söhbət faylları heç bir serverə göndərilmir.
 
